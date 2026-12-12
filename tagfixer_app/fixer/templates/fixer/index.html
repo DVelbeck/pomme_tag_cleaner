@@ -1,0 +1,2042 @@
+{% verbatim %}
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tag Fixer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;650;700;800&display=swap">
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#101315;
+  --surface:#181d20;
+  --raised:#20262a;
+  --line:#333d42;
+  --text:#f0f4f3;
+  --muted:#acb9be;
+  --accent:#cafa78;
+  --warn:#ffd28a;
+  --danger:#ffaaaa;
+  font:14px/1.5 "DM Sans",system-ui,sans-serif;
+}
+
+* {box-sizing:border-box}
+body {margin:0;background:var(--bg);color:var(--text)}
+[v-cloak] {display:none}
+h1,h2,h3,p {margin:0}
+h1 {font-size:1.65rem;letter-spacing:-.04em}
+h2 {font-size:1.15rem;letter-spacing:-.02em}
+h3 {font-size:1rem}
+a {color:var(--accent)}
+:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+
+.shell {width:min(1440px,100%);margin:auto;padding-inline:clamp(16px,4vw,56px)}
+.masthead {border-bottom:1px solid var(--line);background:var(--surface)}
+.masthead .shell {min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand {display:flex;align-items:center;gap:12px}
+.brand-mark {
+  display:grid;place-items:center;width:36px;height:36px;border-radius:10px;
+  background:var(--accent);color:#182009;font-size:21px;font-weight:800;
+}
+main.shell {padding-block:26px 36px}
+.panel {background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.setup {display:grid;gap:16px;padding:18px;margin-bottom:24px}
+.bar,.group,.chips,.actions,.dialog-actions {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar {gap:14px}
+.setup .bar {align-items:flex-end}
+.spacer {flex:1}
+.field {display:flex;flex-direction:column;gap:5px;min-width:0}
+.field .label,.eyeline {font-size:.8rem;font-weight:650;color:var(--muted)}
+.playlist-field {flex:1 1 220px;max-width:400px}
+.playlist-field select {width:100%}
+.check {display:inline-flex;align-items:center;gap:8px;color:var(--muted)}
+input[type=checkbox],input[type=radio] {accent-color:var(--accent);width:16px;height:16px;margin:0;flex:none}
+button,select,input[type=search],input[type=text],.menu>summary {
+  min-height:38px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;
+  background:var(--raised);color:var(--text);font:inherit;
+}
+button,.menu>summary {cursor:pointer;font-weight:650}
+button:hover:not(:disabled),.menu>summary:hover {border-color:var(--muted)}
+button:disabled {opacity:.42;cursor:default}
+button.primary {background:var(--accent);border-color:var(--accent);color:#182009}
+button.primary:hover:not(:disabled) {background:#ddffa8}
+button.quiet {background:transparent}
+button.danger {color:var(--danger)}
+button.icon {min-width:38px;padding-inline:8px}
+input[type=search] {width:min(100%,280px)}
+
+.menu {position:relative;min-width:0}
+.menu>summary {list-style:none;max-width:min(290px,75vw);display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.menu>summary::-webkit-details-marker {display:none}
+.menu>summary::after {content:"  ▾";color:var(--muted)}
+.menu-body {
+  position:absolute;right:0;top:calc(100% + 6px);z-index:4;width:min(335px,calc(100vw - 48px));
+  padding:12px;background:var(--raised);border:1px solid var(--line);
+  border-radius:12px;box-shadow:0 12px 28px #0008;
+}
+.src {display:flex;align-items:center;gap:8px;padding:4px 0}
+.src label {flex:1;cursor:pointer}
+.src button {min-height:32px;padding:3px 8px}
+.menu-sep {margin:10px 0;border:0;border-top:1px solid var(--line)}
+.menu-body p+p {margin-top:6px}
+.status {display:grid;gap:8px;color:var(--muted)}
+.progress {height:6px;width:100%;accent-color:var(--accent)}
+.help,.message {margin:12px 0}
+.message {padding:12px 16px;background:#362329;border-radius:10px}
+.error {color:var(--danger);white-space:pre-wrap;overflow-wrap:anywhere}
+.warn,.bad {color:var(--warn)}
+.muted {color:var(--muted);font-size:.88rem}
+.table-tools {display:grid;gap:16px;padding:18px}
+.results-heading,.results-title,.results-controls,.batch-actions,.selection-actions {
+  display:flex;align-items:center;gap:12px;min-width:0;
+}
+.results-heading {justify-content:space-between}
+.results-title {flex-wrap:wrap;column-gap:10px;row-gap:3px}
+.results-count {color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.clear-list {min-height:32px;border-color:transparent;white-space:nowrap;font-size:.85rem}
+.results-controls {flex-wrap:wrap;gap:10px 16px}
+.results-search {position:relative;display:flex;flex:1 1 210px;max-width:300px}
+.results-search input {width:100%;min-width:0;padding-left:36px}
+.search-icon {
+  position:absolute;top:12px;left:13px;width:11px;height:11px;
+  border:1.5px solid var(--muted);border-radius:50%;pointer-events:none;
+}
+.search-icon::after {
+  content:"";position:absolute;top:8px;left:7px;width:6px;height:1.5px;
+  background:var(--muted);transform:rotate(45deg);transform-origin:left center;
+}
+.results-controls .chips {
+  gap:3px;padding:3px;background:#14191c;border:1px solid var(--line);border-radius:10px;
+}
+.chip {
+  min-height:30px;padding:4px 8px;border-radius:6px;background:transparent;
+  border-color:transparent;font-size:.84rem;white-space:nowrap;
+}
+.chip b {margin-left:3px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chip.on {background:#343f32;border-color:#4b5c43;color:var(--accent)}
+.chip.on b {color:inherit}
+.batch-actions {
+  flex-wrap:wrap;padding:8px 18px;border-top:1px solid var(--line);background:#1d2326;
+}
+.batch-actions button {min-height:34px;font-size:.86rem}
+.selection-actions {flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.selection-actions .check {font-size:.85rem}
+.selected-count {
+  display:inline-block;margin-left:4px;padding-inline:6px;border-radius:5px;
+  background:#18200920;font-variant-numeric:tabular-nums;
+}
+
+table {width:100%;border-collapse:collapse}
+th,td {padding:14px 12px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+th {background:#14191c;color:var(--muted);font-size:.82rem;font-weight:650}
+#songs-table {table-layout:fixed}
+#songs-table > :is(thead,tbody) > tr > :is(th,td):first-child {padding-left:18px}
+#songs-table > :is(thead,tbody) > tr > :is(th,td):last-child {padding-right:18px}
+#songs-table .select-col {width:49px}
+#songs-table .track-col {width:25%}
+#songs-table .status-col {width:17%}
+#songs-table .action-col {width:170px}
+#songs-table th[scope=row] {background:transparent;color:var(--text);font-size:inherit}
+.track-row {cursor:pointer}
+.track-row .track-select,.track-row .track-actions {cursor:default}
+.track-toggle {
+  display:inline-flex;align-items:baseline;gap:8px;min-height:0;padding:0;
+  border:0;background:transparent;text-align:left;max-width:100%;color:inherit;
+}
+.track-chevron {
+  flex:none;width:7px;height:7px;border-top:2px solid var(--muted);
+  border-right:2px solid var(--muted);transform:rotate(45deg);
+}
+.track-toggle[aria-expanded=true] .track-chevron {transform:rotate(135deg)}
+.track-row:hover,.track-row.active,.track-row.expanded {background:#20282b}
+.track-title {display:block;font-size:1rem;font-weight:700;overflow-wrap:anywhere}
+.track-meta {display:block;margin-top:3px;overflow-wrap:anywhere;font-weight:400}
+.track-tags {display:block;margin-top:8px}
+.track-tags .tag+.tag {margin-left:5px}
+.track-duration {display:block;margin-top:6px}
+.track-duration strong {font-variant-numeric:tabular-nums}
+.tag {
+  display:inline-block;padding:3px 8px;background:#2c373c;color:#dce7ea;
+  border-radius:999px;font-size:.81rem;font-weight:650;
+}
+.tag.ready,.tag.applied {background:#243b2c;color:#b5edbd}
+.tag.review,.tag.processing {background:#3a3020;color:var(--warn)}
+.tag.error {background:#472a2e;color:var(--danger)}
+.tag.manual,.tag.tags {background:#29334a;color:#cfddff}
+.actions {justify-content:flex-end}
+.actions button,.actions summary {min-height:32px;padding:5px 9px;font-size:.87rem}
+.actions .menu-body {width:220px;display:grid;gap:4px}
+.actions .menu-body button {width:100%;text-align:left}
+
+.details>td {background:#14191c;padding-block:18px}
+.detail-heading {margin-bottom:12px}
+.candidate-scroll {overflow:auto;border:1px solid var(--line);border-radius:10px}
+.candidate-table {min-width:650px;table-layout:fixed;background:var(--surface)}
+.candidate-table th {border-top:0}
+.candidate-table th:nth-child(-n+2) {width:27%}
+.candidate-table td {overflow-wrap:anywhere;padding-block:10px}
+.candidate-table .chosen {background:#26312a}
+.candidate-table .candidate-notes td {border-top:0;padding-top:0}
+.candidate-choice {display:flex;align-items:flex-start;gap:8px;font-weight:700;cursor:pointer}
+.candidate-choice input {margin-top:3px}
+.changed-value {color:#ffe9a9}
+.removal-playlist {margin:12px 0}
+.notes {margin-top:12px;color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
+.notes summary,.help summary {cursor:pointer;width:fit-content}
+.notes ul {padding-left:20px}
+.diff {background:#393521;color:#ffe9a9}
+.empty {padding:45px 18px;color:var(--muted);text-align:center}
+.empty strong {display:block;color:var(--text);font-size:1rem;margin-bottom:4px}
+dialog {
+  width:min(900px,calc(100% - 32px));max-height:85dvh;padding:22px;background:var(--surface);
+  color:var(--text);border:1px solid var(--line);border-radius:16px;
+}
+dialog.small {width:min(560px,calc(100% - 32px))}
+dialog p {margin-top:8px}
+dialog.small input[type=text] {width:100%;margin:10px 0}
+dialog.small ul {padding-left:20px;overflow-wrap:anywhere}
+dialog::backdrop {background:#080a0bbd}
+.preview-track {min-width:150px;max-width:240px}
+.preview-track img {display:block;width:100px;height:100px;object-fit:cover;border-radius:8px;margin-top:12px}
+.preview {margin:12px 0;overflow:auto}
+.preview td {overflow-wrap:anywhere}
+.dialog-actions {justify-content:flex-end;margin-top:14px}
+
+@media (max-width:840px) {
+  #songs-table .track-col {width:29%}
+  #songs-table .status-col {width:19%}
+  #songs-table .action-col {width:140px}
+}
+@media (max-width:620px) {
+  .table-tools {gap:12px;padding:14px}
+  .results-search {max-width:none}
+  .results-controls .chips {width:100%}
+  .batch-actions {padding-inline:14px}
+  .selection-actions {justify-content:flex-start;margin-left:0}
+
+  .setup .field:last-child {flex:1 1 100%}
+  .setup .menu-body {left:0;right:auto}
+  .setup .bar>.spacer {display:none}
+  #songs-table,#songs-table > tbody,#songs-table .details,#songs-table .details>td {display:block}
+  #songs-table > thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #songs-table .track-row {
+    display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,110px);
+    gap:10px;padding:14px;border-top:1px solid var(--line);
+  }
+  #songs-table .track-row>* {padding:0;border:0}
+  .track-select {grid-row:1 / span 2}
+  .current-track {grid-column:2}
+  .track-status {grid-column:3;grid-row:1;justify-self:end;overflow-wrap:anywhere}
+  .track-suggestion {grid-column:2 / -1}
+  .track-actions {grid-column:2 / -1}
+  .actions {justify-content:flex-start}
+  .actions .menu-body {right:-12px;left:auto}
+  #songs-table .empty {display:block}
+}
+</style>
+</head>
+
+<body>
+<div id="app" v-cloak>
+
+<header class="masthead">
+  <div class="shell">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">♫</span>
+      <h1>Tag Fixer</h1>
+    </div>
+    <button v-if="nativeSettings" class="quiet" @click="openSettings">{{tr('settings')}}</button>
+    <label v-else class="field">
+      <span class="label">{{tr('language')}}</span>
+      <select v-model="lang"
+        @change="saveLanguage"
+        :aria-label="tr('language')">
+        <option value="fr">Français</option>
+        <option value="en">English</option>
+      </select>
+    </label>
+  </div>
+</header>
+
+<main class="shell">
+<section class="panel setup" aria-labelledby="setup-title">
+  <h2 id="setup-title">{{tr('scanSetup')}}</h2>
+  <div class="bar">
+    <label class="field playlist-field">
+      <span class="label">{{tr('playlist')}}</span>
+      <select v-model="playlist"
+        :disabled="blocked"
+        :aria-label="tr('playlist')">
+        <option v-for="p in playlists" :key="p">{{p}}</option>
+      </select>
+    </label>
+
+    <button class="icon"
+      @click="loadPlaylists"
+      :disabled="blocked"
+      :aria-label="tr('reload')" :title="tr('reload')">↻</button>
+
+    <button ref="scanButton" class="primary"
+      @click="scan"
+      :disabled="blocked || !playlist || !order.length">
+      {{tr('scan')}}
+    </button>
+    <div class="spacer"></div>
+
+    <div class="field">
+      <span class="label">{{tr('priority')}}</span>
+      <details class="menu">
+        <summary>{{orderSummary}}</summary>
+        <div class="menu-body">
+          <div class="src" v-for="(s,i) in sources" :key="s.id">
+            <input type="checkbox"
+              :id="'src-'+s.id"
+              v-model="s.on"
+              @change="saveSources">
+            <label :for="'src-'+s.id">
+              {{sourceName(s.id)}}
+              <span class="warn" v-if="unavailable(s.id)">⚠ {{tr('unavailable')}}</span>
+            </label>
+            <button class="icon"
+              @click="moveSource(i,-1)"
+              :disabled="i===0" :aria-label="tr('sourceUp',{source:sourceName(s.id)})">↑</button>
+            <button class="icon"
+              @click="moveSource(i,1)"
+              :disabled="i===sources.length-1" :aria-label="tr('sourceDown',{source:sourceName(s.id)})">↓</button>
+          </div>
+
+          <hr class="menu-sep">
+
+          <div class="src">
+            <input type="checkbox"
+              id="combine"
+              v-model="combine"
+              @change="saveCombine">
+            <label for="combine">{{tr('combine')}}</label>
+          </div>
+
+          <p class="muted">{{tr('sourcesHelp')}}</p>
+          <p class="muted">{{tr('combineHelp')}}</p>
+          <p class="warn muted" v-if="caps.shazam && caps.ffmpeg===false">
+            {{tr('noFfmpeg')}}
+          </p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div class="status" v-if="st.running || statusText" role="status">
+    <progress v-if="st.running" class="progress" :aria-label="tr('processing')"
+      :max="st.total || 1" :value="st.total ? st.done : null"></progress>
+    <p><template v-if="st.running">{{st.done}} / {{st.total}} · </template>{{statusText}}</p>
+  </div>
+</section>
+
+<p class="message error" v-if="error" role="alert">{{errorText(error)}}</p>
+
+<section class="panel" aria-labelledby="results-title">
+  <div class="table-tools">
+    <div class="results-heading">
+      <div class="results-title">
+        <h2 id="results-title">{{tr('results')}}</h2>
+        <span v-if="tracks.length" class="results-count">{{tr(tracks.length===1 ? 'resultCountOne' : 'resultCount',{count:tracks.length})}}</span>
+      </div>
+
+      <button v-if="tracks.length" class="quiet danger clear-list"
+        @click="openClear" :disabled="blocked">
+        {{tr('clearResults')}}
+      </button>
+    </div>
+
+    <div class="results-controls" v-if="tracks.length">
+      <label class="results-search">
+        <span class="search-icon" aria-hidden="true"></span>
+        <input type="search" v-model="search"
+          :placeholder="tr('searchPlaceholder')"
+          :aria-label="tr('searchPlaceholder')">
+      </label>
+
+      <div class="chips" role="group" :aria-label="tr('filter')">
+        <button class="chip"
+          :class="{on:filter==='all'}" :aria-pressed="filter==='all'"
+          @click="filter='all'">
+          {{tr('all')}}
+        </button>
+
+        <button v-for="item in filters" :key="item" class="chip"
+          :class="{on:filter===item}" :aria-pressed="filter===item"
+          @click="filter=item">
+          {{tr(item)}} <b>{{count(item)}}</b>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div v-if="count('ready') || checkedTracks.length || removableSelection.length || visibleApplied.length" class="batch-actions">
+    <label v-if="visibleApplied.length" class="check">
+      <input type="checkbox" :checked="visibleApplied.every(track=>track.sel)"
+        :indeterminate.prop="visibleApplied.some(track=>track.sel) && !visibleApplied.every(track=>track.sel)"
+        @change="selectVisibleApplied($event.target.checked)" :disabled="blocked">
+      {{tr('selectVisibleApplied')}}
+    </label>
+    <button v-else-if="count('ready')" class="quiet"
+      @click="selectReady" :disabled="blocked">
+      {{tr('selectReady')}}
+    </button>
+
+    <div class="selection-actions" v-if="checkedTracks.length || removableSelection.length">
+      <button v-if="removableSelection.length" class="quiet danger"
+        @click="openRemoval(removableSelection)" :disabled="blocked">
+        {{tr('removeTrack')}} <span class="selected-count">{{removableSelection.length}}</span>
+      </button>
+      <button v-if="checkedTracks.length" class="quiet" @click="openManualBatch" :disabled="blocked">
+        {{tr('manualSelection')}} <span class="selected-count">{{checkedTracks.length}}</span>
+      </button>
+      <template v-if="selected.length">
+        <label class="check">
+          <input type="checkbox" v-model="removeAfter" :disabled="blocked">
+          {{tr('removeAfter')}}
+        </label>
+        <button class="primary" @click="previewApply" :disabled="blocked">
+          {{tr('previewApply')}} <span class="selected-count">{{selected.length}}</span>
+        </button>
+      </template>
+    </div>
+  </div>
+<table id="songs-table" :aria-label="tr('results')">
+<colgroup>
+  <col class="select-col">
+  <col class="track-col">
+  <col class="status-col">
+  <col>
+  <col class="action-col">
+</colgroup>
+<thead>
+<tr>
+  <th scope="col" :aria-label="tr('selectTrack')"></th>
+  <th scope="col">{{tr('song')}}</th>
+  <th scope="col">{{tr('status')}}</th>
+  <th scope="col">{{tr('selectedSuggestion')}}</th>
+  <th scope="col">{{tr('actions')}}</th>
+</tr>
+</thead>
+<tbody>
+<template v-for="t in shown" :key="t.id">
+  <tr class="track-row" @click="toggleTrack(t,$event)" :class="{active:st.running && t.status==='processing', expanded:t.expanded}">
+    <td class="track-select">
+      <input type="checkbox" v-model="t.sel"
+        :aria-label="tr('selectTrack')+' — '+(t.cur.name || tr('untitled'))"
+        :disabled="blocked">
+    </td>
+    <th class="current-track" scope="row">
+      <button type="button" class="track-toggle" @click.stop="t.expanded=!t.expanded"
+        :aria-expanded="t.expanded" :aria-controls="'track-details-'+t.id">
+        <span class="track-chevron" aria-hidden="true"></span>
+        <span class="track-title">{{t.cur.name || tr('untitled')}}</span>
+      </button>
+      <span class="track-meta">{{t.cur.artist || '—'}}</span>
+      <span class="track-meta muted" v-if="t.cur.album">{{t.cur.album}}</span>
+      <span class="track-tags muted" v-if="trackMetadata(t.cur)">{{trackMetadata(t.cur)}}</span>
+      <span class="track-duration">
+        <span class="muted">{{tr('trackDuration')}}</span>
+        <strong :title="tr('durationSource_'+t.duration_source)">{{fmt(t.duration)}}</strong>
+      </span>
+    </th>
+    <td class="track-status">
+      <span v-if="st.running && t.status==='processing'" class="tag processing">{{tr('processing')}}</span>
+      <span v-else class="tag" :class="t.status==='new' ? '' : category(t)">
+        {{t.ready ? tr('readyStatus') : statusLabel(t)}}
+      </span>
+    </td>
+    <td class="track-suggestion">
+      <template v-if="chosen(t)">
+        <span class="track-title">{{chosen(t).name}}</span>
+        <span class="track-meta">{{chosen(t).artist}}</span>
+        <span class="track-meta muted">{{chosen(t).album || tr('albumUnchanged')}}</span>
+        <span class="track-duration">
+          <span class="muted">{{tr('suggestedDuration')}}</span>
+          <strong>{{fmt(chosen(t).duration)}}</strong>
+        </span>
+        <span class="track-tags">
+          <span class="tag">{{sourceLabel(chosen(t).source)}}</span>
+          <span class="tag manual" v-if="chosen(t).manual">{{tr('manual')}}</span>
+        </span>
+      </template>
+      <span v-else class="muted">{{tr('noSuggestion')}}</span>
+    </td>
+    <td class="track-actions">
+      <div class="actions">
+        <details class="menu">
+          <summary :aria-label="tr('actions')+' — '+(t.cur.name || tr('untitled'))">⋯</summary>
+          <div class="menu-body" @click="closeActionMenu">
+            <template v-if="t.status!=='applied'">
+              <button @click="openManual(t)" :disabled="blocked">{{tr('manualTitle')}}</button>
+              <hr class="menu-sep">
+              <span class="eyeline">{{tr('retryWith')}}</span>
+              <button v-for="source in sources" :key="source.id"
+                @click="retrySource(t,source.id)" :disabled="blocked">
+                {{sourceName(source.id)}}
+              </button>
+            </template>
+            <button v-if="t.status==='applied'" class="danger"
+              @click="openRemoval([t])" :disabled="blocked">{{tr('removeTrack')}}</button>
+            <button v-if="t.change_id" @click="undo(t)" :disabled="blocked">{{tr('undo')}}</button>
+          </div>
+        </details>
+      </div>
+    </td>
+  </tr>
+
+  <tr class="details" v-show="t.expanded" :id="'track-details-'+t.id">
+    <td colspan="5" v-if="t.expanded">
+      <div class="detail-heading">
+        <h3>{{tr('suggestions')}}</h3>
+        <p class="muted" v-if="t.identity.artist || t.identity.name">
+          {{tr('searchedIdentity')}} · {{t.identity.artist || t.cur.artist}} — {{t.identity.name || t.cur.name}}
+        </p>
+      </div>
+      <p class="error" v-if="t.error">{{t.error}}</p>
+      <div class="candidate-scroll" v-if="t.candidates.length" tabindex="0"
+        role="region" :aria-label="tr('suggestions')">
+        <table class="candidate-table">
+          <thead>
+            <tr>
+              <th scope="col">{{tr('title')}} / {{tr('artist')}}</th>
+              <th scope="col">{{tr('album')}}</th>
+              <th scope="col">{{tr('durationDifference')}}</th>
+              <th scope="col">{{tr('chooseSource')}}</th>
+              <th scope="col">{{tr('edition')}}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <template v-for="c in t.candidates" :key="c.id">
+              <tr :class="{chosen:t.choice===c.id}">
+                <td>
+                  <label class="candidate-choice">
+                    <input type="radio" :name="'track-'+t.id" :value="c.id" v-model="t.choice"
+                      :disabled="blocked || t.status==='applied'">
+                    <span>
+                      <span :class="{'changed-value':c.name && c.name!==t.cur.name}">{{c.name || tr('untitled')}}</span>
+                      <span class="track-meta" :class="{'changed-value':c.artist && c.artist!==t.cur.artist}">{{c.artist}}</span>
+                    </span>
+                  </label>
+                </td>
+                <td>
+                  <span :class="{'changed-value':c.album && c.album!==t.cur.album}">{{c.album || tr('albumUnchanged')}}</span>
+                  <span class="track-meta muted" v-if="trackMetadata(c)">{{trackMetadata(c)}}</span>
+                </td>
+                <td :class="{bad:c.diff!==null && c.diff>3}">
+                  {{fmt(c.duration)}}
+                  <span class="track-meta">{{c.diff===null ? tr('unverified') : tr('difference')+' '+c.diff+' s'}}</span>
+                </td>
+                <td>
+                  <span class="tag">{{sourceLabel(c.source)}} · {{c.score.toFixed(2)}}</span>
+                  <span class="track-meta" v-if="c.manual"><span class="tag manual">{{tr('manual')}}</span></span>
+                </td>
+                <td>
+                  <a :href="verifyUrl(c)" target="_blank" rel="noopener">{{tr('verify')}}</a>
+                  <span class="track-meta muted" v-if="c.album_type">{{c.album_type}}</span>
+                </td>
+              </tr>
+              <tr class="candidate-notes" :class="{chosen:t.choice===c.id}"
+                v-if="t.choice===c.id || c.position_only || c.version_review || c.artist_review || c.edition_review">
+                <td colspan="5">
+                  <p class="muted" v-if="t.choice===c.id">{{candidateReason(c)}}</p>
+                  <template v-else>
+                    <p class="warn" v-if="c.position_only">{{tr('positionOnly')}}</p>
+                    <p class="warn" v-if="c.version_review">{{tr('versionReview')}}</p>
+                    <p class="warn" v-if="c.artist_review">{{tr('artistReview')}}</p>
+                  </template>
+                  <p class="warn" v-if="c.edition_review">{{tr('editionReview')}}</p>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted" v-else>{{tr(t.status==='nomatch' ? 'noCompatible' : 'noSuggestion')}}</p>
+      <details class="notes" v-if="t.notes.length">
+        <summary>{{tr('activity')}} ({{t.notes.length}})</summary>
+        <ul>
+          <li v-for="(note,index) in t.notes" :key="index">{{eventText(note)}}</li>
+        </ul>
+      </details>
+    </td>
+  </tr>
+</template>
+<tr v-if="!shown.length">
+  <td colspan="5" class="empty">
+    <strong>{{tr(st.running ? 'processing' : (tracks.length ? 'empty' : 'noResults'))}}</strong>
+    <span v-if="!st.running && !tracks.length">{{tr('startHint')}}</span>
+  </td>
+</tr>
+</tbody>
+</table>
+</section>
+
+<details class="help muted">
+  <summary>{{tr('helpTitle')}}</summary>
+  <p>{{tr('help')}}</p>
+  <p>{{tr('footerHelp')}}</p>
+</details>
+
+<dialog ref="clearDialog" class="small" aria-labelledby="clear-title">
+  <h2 id="clear-title">{{tr('clearResults')}}</h2>
+  <p>{{tr('confirmClear')}}</p>
+  <div class="dialog-actions">
+    <button autofocus @click="$refs.clearDialog.close()">{{tr('cancel')}}</button>
+    <button class="danger" @click="clearResults" :disabled="blocked">{{tr('clearResults')}}</button>
+  </div>
+</dialog>
+<dialog ref="removeDialog" class="small" aria-labelledby="remove-title">
+  <h2 id="remove-title">{{tr('removeTrack')}}</h2>
+  <template v-if="removalTracks.length">
+    <p v-if="removalTracks.length===1">{{removalTracks[0].cur.artist}} — {{removalTracks[0].cur.name}}</p>
+    <p v-else>{{tr('resultCount',{count:removalTracks.length})}}</p>
+    <p class="muted">{{tr('removeTrackHelp')}}</p>
+    <p v-if="removalSources.length" class="muted">{{tr('removalPlaylist')}} · {{removalSources.join(' · ')}}</p>
+    <label v-if="removalNeedsPlaylist" class="field removal-playlist">
+      <span>{{tr('legacyPlaylistHelp')}}</span>
+      <select v-model="removalPlaylist">
+        <option value="" disabled>{{tr('choosePlaylist')}}</option>
+        <option v-for="p in playlists" :key="p" :value="p">{{p}}</option>
+      </select>
+    </label>
+  </template>
+  <div class="dialog-actions">
+    <button autofocus @click="$refs.removeDialog.close()">{{tr('cancel')}}</button>
+    <button class="danger" @click="removeApplied"
+      :disabled="blocked || (removalNeedsPlaylist && !removalPlaylist)">{{tr('removeTrack')}}</button>
+  </div>
+</dialog>
+</main>
+
+<dialog ref="preview">
+  <h2>{{tr('confirmChanges')}}</h2>
+
+  <p>
+    {{draft.length}} {{tr('tracksCount')}}.
+    {{draftRemove ? tr('willRemove') : ''}}
+  </p>
+
+  <p class="muted" v-if="draftRemove && draftPlaylist">{{tr('removalPlaylist')}} · {{draftPlaylist}}</p>
+  <label class="field removal-playlist" v-if="draftRemove && draftNeedsPlaylist">
+    <span>{{tr('legacyPlaylistHelp')}}</span>
+    <select v-model="legacyPlaylist">
+      <option value="" disabled>{{tr('choosePlaylist')}}</option>
+      <option v-for="p in playlists" :key="p" :value="p">{{p}}</option>
+    </select>
+  </label>
+
+  <label class="check">
+    <input type="checkbox" v-model="updateArtwork">
+    {{tr('updateArtwork')}}
+  </label>
+  <div class="preview">
+  <table>
+    <thead>
+    <tr>
+      <th>{{tr('song')}}</th>
+      <th>{{tr('field')}}</th>
+      <th>{{tr('before')}}</th>
+      <th>{{tr('after')}}</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <template v-for="item in draft" :key="item.track_id">
+      <tr v-for="(field,index) in fields" :key="field[0]">
+        <td v-if="index===0" :rowspan="fields.length" class="preview-track">
+          <strong>{{item.title}}</strong>
+          <img v-if="updateArtwork && item.artwork_url"
+            :src="item.artwork_url" :alt="tr('artwork')+' — '+item.title"
+            loading="lazy" referrerpolicy="no-referrer"
+            @error="$event.target.style.display='none'">
+        </td>
+        <td>{{tr(field[1])}}</td>
+        <td>
+          {{item.expected_current[field[0]] || '—'}}
+        </td>
+        <td :class="{
+          diff:item.expected_current[field[0]]
+            !==item.approved_new[field[0]]
+        }">
+          {{item.approved_new[field[0]] || tr('emptyValue')}}
+        </td>
+      </tr>
+    </template>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="dialog-actions">
+    <button @click="$refs.preview.close()">
+      {{tr('cancel')}}
+    </button>
+
+    <button class="primary" @click="apply" :disabled="draftRemove && draftNeedsPlaylist && !legacyPlaylist">
+      {{tr('confirmApply')}}
+    </button>
+  </div>
+</dialog>
+
+<dialog ref="manualDialog" class="small">
+  <h2>{{tr('manualTitle')}}</h2>
+
+  <p class="muted" v-if="manualTrack">
+    {{manualTrack.cur.artist}} — {{manualTrack.cur.name}}
+  </p>
+
+  <p v-else class="muted">{{tr('manualBatchHelp',{count:manualTargets.length})}}</p>
+  <p>{{tr('manualHelp')}}</p>
+
+  <ul class="muted">
+    <li>Discogs : <code>https://www.discogs.com/release/8930076-…</code> · <code>r8930076</code></li>
+    <li>MusicBrainz : <code>musicbrainz.org/recording/…</code> · <code>/release/…</code></li>
+    <li>AcoustID : <code>acoustid.org/track/…</code></li>
+    <li>Shazam : <code>shazam.com/track/…</code> · <code>shazam:552406075</code></li>
+    <li>Bandcamp : <code>https://artiste.bandcamp.com/album/…</code> · <code>…/track/…</code></li>
+    <li>Spotify · <code>https://open.spotify.com/track/0Lr4kGOYn9l83EjuK6cZFQ</code> · <code>https://open.spotify.com/album/…</code></li>
+    <li>YouTube · <code>https://youtu.be/M3r2XDceM6A</code></li>
+    <li>Apple Music : <code>https://music.apple.com/us/album/…/123456?i=789</code></li>
+  </ul>
+
+  <input type="text"
+    v-model="manualRef"
+    :placeholder="tr('manualPlaceholder')"
+    :aria-label="tr('manualPlaceholder')"
+    @keyup.enter="submitManual"
+    autofocus>
+
+  <div class="dialog-actions">
+    <button @click="$refs.manualDialog.close()">
+      {{tr('cancel')}}
+    </button>
+
+    <button class="primary"
+      @click="submitManual"
+      :disabled="!manualRef.trim()">
+      {{tr('manualSearch')}}
+    </button>
+  </div>
+</dialog>
+
+</div>
+
+<script>
+const {createApp}=Vue;
+
+const SOURCE_IDS=["acoustid","shazam","tags","discogs","bandcamp","itunes"];
+
+const I18N={
+  fr:{
+    artworkUnavailable:"Tags appliqués. Aucune pochette disponible pour cet album.",
+    artworkFailed:"Tags appliqués. Mise à jour de la pochette échouée.",
+    artwork:"Pochette",
+    updateArtwork:"Mettre à jour la pochette dans les fichiers lorsqu’elle est disponible",
+    settings:"Réglages",
+    removeTrack:"Retirer de la playlist",
+    removeTrackHelp:"Le morceau et ses tags seront conservés dans la bibliothèque Musique.",
+    apply_before_removal:"Applique les tags avant de retirer ce morceau.",
+    manualSelection:"Référence pour la sélection",
+    manualBatchHelp:"La même référence sera recherchée pour {count} morceau(x). Vérifie les propositions avant d’appliquer les tags.",
+    invalid_track_selection:"La sélection contient des morceaux indisponibles. Recharge les résultats.",
+    removalPlaylist:"Playlist analysée",
+    legacyPlaylistHelp:"Ces anciens résultats n’indiquent pas leur playlist d’origine. Choisis la playlist dont retirer les morceaux.",
+    choosePlaylist:"Choisir une playlist",
+    missing_removal_playlist:"Choisis la playlist pour retirer ce morceau.",
+    track_missing_from_playlist:"Le morceau est introuvable dans la playlist choisie.",
+    scanSetup:"Analyser une playlist",
+    results:"Résultats",
+    resultCountOne:"{count} morceau",
+    resultCount:"{count} morceaux",
+    clearResults:"Vider la liste",
+    confirmClear:"Les résultats et leur historique d’annulation seront effacés. Vos morceaux et leurs tags dans Musique seront conservés.",
+    suggestions:"Propositions",
+    retryWith:"Réessayer avec",
+    activity:"Journal de recherche",
+    noResults:"Aucun résultat à afficher",
+    startHint:"Choisissez une playlist et lancez une analyse.",
+    untitled:"Sans titre",
+    readyStatus:"Prêt",
+    helpTitle:"Aide",
+    sourceUp:"Monter {source}",
+    sourceDown:"Descendre {source}",
+    acoustid_accepted:"{count} résultat(s) AcoustID compatible(s).",
+    acoustid_failed:"Échec empreinte / AcoustID : {detail}",
+    acoustid_lookup:"AcoustID : {label}",
+    acoustid_results:"AcoustID exécuté : {count} enregistrement(s).",
+    actions:"Actions",
+    after:"Après",
+    album:"Album",
+    albumUnchanged:"Album inchangé",
+    all:"Tous",
+    already_applied:"Morceau déjà appliqué.",
+    applied:"Appliqués",
+    apply_failed:"Échec de l’application.",
+    artist:"Artiste",
+    artistReview:"Artiste / identité à vérifier",
+    artistSimilarity:"Similarité de l’artiste",
+    bandcamp_failed:"Recherche Bandcamp échouée : {detail}",
+    bandcamp_fetch:"Bandcamp (URL) : {label}",
+    bandcamp_results:"Bandcamp terminé : {count} résultat(s).",
+    bandcamp_search:"Bandcamp : {label}",
+    bandcamp_unavailable:"py_bandcamp n'est pas installé : source ignorée.",
+    before:"Avant",
+    busy:"Un traitement est déjà en cours.",
+    cancel:"Annuler",
+    chooseSource:"Choisir / source",
+    combine:"Combiner toutes les sources",
+    combineHelp:"Décoché : la recherche s’arrête au premier résultat. Coché : toutes les sources cochées sont interrogées et leurs propositions sont fusionnées (plus lent, plus de choix, moins de morceaux « Prêts »).",
+    combined:"Mode combiné : {count} proposition(s) réunies depuis les sources cochées.",
+    confirmApply:"Confirmer l’application",
+    confirmChanges:"Confirmer les modifications",
+    confirmScan:"Nouveau scan complet ? Les résultats et l’historique précédent seront effacés.",
+    confirmUndo:"Restaurer les tags précédents dans Music ?",
+    currentAlbum:"Album actuel",
+    details:"Détails",
+    dg_attempt:"Discogs : tentative {attempt}/{total} — {detail}",
+    dg_wait:"Discogs : attente {seconds} s",
+    difference:"Écart",
+    disc:"Disque",
+    discTrack:"Disque / N°",
+    discogs_fetch:"Discogs : lecture de la référence {label}",
+    editionReview:"Lien master : édition principale proposée, à vérifier.",
+    discogs_failed:"Recherche Discogs échouée : {detail}",
+    discogs_results:"Discogs terminé : {count} résultat(s).",
+    discogs_search:"Discogs : {label}",
+    duration:"Durée",
+    trackDuration:"Durée du morceau",
+    suggestedDuration:"Durée proposée",
+    durationDifference:"Durée / écart",
+    durationSource_file:"Fichier",
+    durationSource_fpcalc:"fpcalc",
+    durationSource_music:"Music",
+    durationSource_unknown:"Inconnue",
+    durationUnknown:"Durée non vérifiée",
+    edition:"Édition",
+    empty:"Aucun morceau pour ce filtre.",
+    emptyValue:"(vide)",
+    enrichment:"Détails d’édition : {label}",
+    enrichment_failed:"Détails indisponibles ; résultat conservé : {detail}",
+    error:"Erreurs",
+    field:"Champ",
+    file_read_failed:"Lecture du fichier impossible : {detail}",
+    filter:"Filtre",
+    fingerprintMatch:"AcoustID compatible",
+    fingerprintOnly:"Empreinte audio seule : les tags ne correspondent pas, vérification manuelle",
+    fingerprint_only:"{count} proposition(s) conservée(s) grâce à l’empreinte audio seule — à vérifier.",
+    fingerprinting:"Empreinte audio : {label}",
+    footerHelp:"Les champs inconnus conservent les tags actuels. Lors d’un changement d’album, année et positions non vérifiées sont effacées pour ne pas mélanger deux éditions. L’aperçu montre les valeurs exactes. Annuler restaure les tags, pas l’appartenance à la playlist. Un scan complet efface l’ancien historique ; Réessayer le conserve.",
+    generic_artist:"Artiste générique ou vide : recherche texte ({source}) ignorée.",
+    help:"Les sources cochées (menu « Ordre des sources ») sont interrogées dans l'ordre ; la recherche s'arrête au premier résultat, sauf si « Combiner toutes les sources » est coché. AcoustID et Shazam reconnaissent l'audio ; MusicBrainz et Discogs cherchent par texte. Les tags mal formatés (« Artiste - Titre » dans le titre, « Various Artists »…) sont corrigés avant la recherche. Si rien n'est trouvé, ouvre « Référence manuelle » pour coller un lien ou un identifiant. Aucun morceau n'est coché automatiquement. Jusqu’à trois morceaux sont analysés en parallèle.",
+    hide:"Masquer",
+    identity_alternative:"Aucun résultat : essai avec l’identité alternative « {label} ».",
+    identity_rejected:"{count} résultat(s) rejeté(s) : artiste, titre ou version incompatible.",
+    identity_required:"Un titre est nécessaire pour lancer la recherche.",
+    idle:"",
+    invalidResponse:"Réponse serveur invalide",
+    invalid_reference:"Référence non reconnue. Utilise l’un des formats indiqués dans la fenêtre de recherche manuelle.",
+    itunes_failed:"Recherche Apple Music échouée : {detail}",
+    itunes_fetch:"Apple Music (URL) : {label}",
+    itunes_results:"Apple Music terminé : {count} résultat(s).",
+    itunes_search:"Apple Music : {label}",
+    job_failed:"Erreur : {detail}",
+    keepCurrent:"— conserver",
+    language:"Langue",
+    manual:"Manuel",
+    manualHelp:"Colle un lien ou un identifiant. Le type est reconnu automatiquement. La recherche privilégie le titre. Si le fichier indique le même album, une piste peut aussi être proposée par position, à vérifier.",
+    manualMatch:"Référence indiquée manuellement",
+    manualPlaceholder:"Lien ou identifiant…",
+    manualSearch:"Rechercher",
+    manualTip:"Indiquer un lien ou un identifiant (Discogs, MusicBrainz, AcoustID, Shazam)",
+    manualTitle:"Référence manuelle",
+    manual_failed:"Référence manuelle impossible : {detail}",
+    manual_found:"Référence manuelle : {count} proposition(s) trouvée(s).",
+    manual_lookup:"Référence manuelle : {ref}",
+    manual_no_match:"Référence manuelle : aucune piste correspondante dans cette source.",
+    mb_attempt:"MusicBrainz : tentative {attempt}/{total} — {detail}",
+    mb_wait:"MusicBrainz : attente {seconds} s",
+    music_read_failed:"Relecture Music impossible : {detail}",
+    noCompatible:"Recherche terminée sans candidat compatible. Le morceau reste inchangé.",
+    noFfmpeg:"ffmpeg est absent : la reconnaissance audio Shazam risque d’échouer sur les fichiers mp3 / m4a et ne peut pas utiliser plusieurs extraits. Installe-le avec : brew install ffmpeg",
+    noSource:"Aucune source",
+    noSuggestion:"Aucune proposition disponible.",
+    no_local_file:"Pas de fichier local accessible : reconnaissance audio impossible.",
+    nomatch:"Sans résultat",
+    none:"Aucune",
+    playlist:"Playlist",
+    playlist_read_error:"Impossible de lire les playlists Music.",
+    positionOnly:"Piste choisie par sa position (disque / n°), titre différent",
+    previewApply:"Vérifier les modifications",
+    previous_preserved:"Propositions précédentes conservées pour vérification.",
+    previous_unconfirmed:"Aucun nouveau résultat ; anciennes propositions conservées pour vérification.",
+    priority:"Ordre des sources",
+    processing:"En cours…",
+    proposal_changed:"La proposition a changé. Recharge l’aperçu.",
+    reading_playlist:"Lecture de la playlist…",
+    ready:"Prêts",
+    reload:"Recharger les playlists",
+    removalFailed:"Retrait de la playlist échoué",
+    removeAfter:"Retirer de la playlist après application",
+    retry:"Réessayer",
+    retryAcoustid:"Rechercher via AcoustID",
+    retryAppleMusic:"Rechercher via Apple Music",
+    retryBandcamp:"Rechercher via Bandcamp",
+    retryDiscogs:"Rechercher via Discogs",
+    retryMusicBrainz:"Rechercher via MusicBrainz",
+    retryShazam:"Rechercher via Shazam",
+    retry_complete:"Nouvelle tentative terminée.",
+    review:"À vérifier",
+    scan:"Lancer l’analyse",
+    scan_complete:"Analyse terminée.",
+    searchPlaceholder:"Artiste, titre, album…",
+    searchedIdentity:"Identité recherchée",
+    selectReady:"Sélectionner les morceaux prêts",
+    selectTrack:"Sélectionner ce morceau",
+    selectVisibleApplied:"Sélectionner tous les morceaux affichés",
+    selectedSuggestion:"Proposition choisie",
+    shazamMismatch:"Shazam : les tags du fichier ne correspondent pas, vérification manuelle",
+    shazam_details:"Shazam : détails d’édition ({label})",
+    shazam_failed:"Échec Shazam : {detail}",
+    shazam_listen:"Shazam (audio) : {label}",
+    shazam_no_match:"Shazam n’a pas reconnu l’extrait audio.",
+    shazam_recognized:"Shazam a reconnu : {label}",
+    shazam_results:"Recherche Shazam terminée : {count} proposition(s).",
+    shazam_search:"Shazam (recherche) : {label}",
+    shazam_segment:"Shazam : extrait {index}/{total}",
+    shazam_unavailable:"ShazamIO n’est pas installé : source ignorée.",
+    song:"Morceau",
+    sourcesHelp:"Les sources cochées sont interrogées de haut en bas.",
+    starting:"Démarrage…",
+    status:"État",
+    status_applied:"Appliqué",
+    status_bandcampmatched:"Bandcamp",
+    status_discogsmatched:"Discogs",
+    status_error:"Erreur",
+    status_itunesmatched:"Apple Music",
+    status_matched:"AcoustID",
+    status_new:"En attente",
+    status_nomatch:"Sans résultat",
+    status_processing:"En cours",
+    status_review:"À vérifier",
+    status_shazammatched:"Shazam",
+    status_tagmatched:"Tags à vérifier",
+    tag_results:"Recherche MusicBrainz terminée : {count} résultat(s) compatible(s).",
+    tag_search:"Recherche MusicBrainz : {label}",
+    tag_search_failed:"Recherche MusicBrainz non terminée : {detail}",
+    tags:"Tags",
+    tags_changed:"Les tags ont été actualisés depuis Musique. Rouvre l’aperçu pour vérifier les nouvelles valeurs avant de confirmer.",
+    tags_sanitized:"Tags mal formatés détectés et corrigés.",
+    textMatch:"Recherche texte : vérification manuelle",
+    title:"Titre",
+    titleSimilarity:"Similarité du titre",
+    trackNumber:"N°",
+    tracksCount:"morceau(x)",
+    unavailable:"indisponible",
+    undo:"Annuler",
+    undoAvailable:"Annuler reste disponible.",
+    undo_before_retry:"Annule les modifications avant de réessayer.",
+    undo_failed:"Échec de l’annulation.",
+    undo_latest_first:"Annule d’abord la modification la plus récente.",
+    unverified:"Non vérifié",
+    verify:"Vérifier",
+    versionReview:"Version / mix à vérifier",
+    via_artist:"Shazam : titres principaux de l’artiste",
+    via_audio:"Reconnaissance audio Shazam",
+    via_id:"Shazam : identifiant indiqué",
+    via_search:"Shazam : recherche texte",
+    wait_processing:"Attends la fin du traitement.",
+    willRemove:"Ils seront retirés de la playlist après application.",
+    year:"Année",
+  },
+
+  en:{
+    artworkUnavailable:"Tags applied. No artwork is available for this album.",
+    artworkFailed:"Tags applied. Artwork update failed.",
+    artwork:"Album artwork",
+    updateArtwork:"Update artwork in files when available",
+    settings:"Settings",
+    removeTrack:"Remove from playlist",
+    removeTrackHelp:"The track and its tags will remain in the Music library.",
+    apply_before_removal:"Apply the tags before removing this track.",
+    manualSelection:"Reference for selection",
+    manualBatchHelp:"The same reference will be searched for {count} track(s). Review the suggestions before applying tags.",
+    invalid_track_selection:"Some selected tracks are unavailable. Reload the results.",
+    removalPlaylist:"Scanned playlist",
+    legacyPlaylistHelp:"These older results do not record their original playlist. Choose the playlist to remove the tracks from.",
+    choosePlaylist:"Choose a playlist",
+    missing_removal_playlist:"Choose a playlist to remove this track.",
+    track_missing_from_playlist:"The track was not found in the selected playlist.",
+    scanSetup:"Scan a playlist",
+    results:"Results",
+    resultCountOne:"{count} track",
+    resultCount:"{count} tracks",
+    clearResults:"Clear list",
+    confirmClear:"This clears the results and their undo history. Tracks and tags in Music are preserved.",
+    suggestions:"Suggestions",
+    retryWith:"Retry with",
+    activity:"Search log",
+    noResults:"No results to display",
+    startHint:"Choose a playlist and start a scan.",
+    untitled:"Untitled",
+    readyStatus:"Ready",
+    helpTitle:"Help",
+    sourceUp:"Move {source} up",
+    sourceDown:"Move {source} down",
+    acoustid_accepted:"{count} compatible AcoustID result(s).",
+    acoustid_failed:"Fingerprint / AcoustID failed: {detail}",
+    acoustid_lookup:"AcoustID: {label}",
+    acoustid_results:"AcoustID completed: {count} recording(s).",
+    actions:"Actions",
+    after:"After",
+    album:"Album",
+    albumUnchanged:"Album unchanged",
+    all:"All",
+    already_applied:"Track already applied.",
+    applied:"Applied",
+    apply_failed:"Failed to apply changes.",
+    artist:"Artist",
+    artistReview:"Check artist / identity",
+    artistSimilarity:"Artist similarity",
+    bandcamp_failed:"Bandcamp search failed: {detail}",
+    bandcamp_fetch:"Bandcamp (URL): {label}",
+    bandcamp_results:"Bandcamp complete: {count} result(s).",
+    bandcamp_search:"Bandcamp: {label}",
+    bandcamp_unavailable:"py_bandcamp is not installed: source skipped.",
+    before:"Before",
+    busy:"A job is already running.",
+    cancel:"Cancel",
+    chooseSource:"Choose / source",
+    combine:"Combine all sources",
+    combineHelp:"Unchecked: the search stops at the first result. Checked: every checked source is queried and their suggestions are merged (slower, more choice, fewer “Ready” tracks).",
+    combined:"Combined mode: {count} suggestion(s) gathered from the checked sources.",
+    confirmApply:"Confirm application",
+    confirmChanges:"Confirm changes",
+    confirmScan:"Start a new full scan? Previous results and undo history will be cleared.",
+    confirmUndo:"Restore previous tags in Music?",
+    currentAlbum:"Current album",
+    details:"Details",
+    dg_attempt:"Discogs: attempt {attempt}/{total} — {detail}",
+    dg_wait:"Discogs: waiting {seconds}s",
+    difference:"Difference",
+    disc:"Disc",
+    discTrack:"Disc / No.",
+    discogs_fetch:"Discogs: reading reference {label}",
+    editionReview:"Master link: main release proposed; verify the edition.",
+    discogs_failed:"Discogs search failed: {detail}",
+    discogs_results:"Discogs complete: {count} result(s).",
+    discogs_search:"Discogs: {label}",
+    duration:"Duration",
+    trackDuration:"Track duration",
+    suggestedDuration:"Suggested duration",
+    durationDifference:"Duration / difference",
+    durationSource_file:"File",
+    durationSource_fpcalc:"fpcalc",
+    durationSource_music:"Music",
+    durationSource_unknown:"Unknown",
+    durationUnknown:"Duration unverified",
+    edition:"Release",
+    empty:"No tracks for this filter.",
+    emptyValue:"(empty)",
+    enrichment:"Release details: {label}",
+    enrichment_failed:"Release details unavailable; result preserved: {detail}",
+    error:"Errors",
+    field:"Field",
+    file_read_failed:"Unable to read file tags: {detail}",
+    filter:"Filter",
+    fingerprintMatch:"Compatible AcoustID result",
+    fingerprintOnly:"Audio fingerprint only: tags do not match, manual verification required",
+    fingerprint_only:"{count} suggestion(s) kept from the audio fingerprint alone — please review.",
+    fingerprinting:"Fingerprinting: {label}",
+    footerHelp:"Unknown fields preserve current tags. When changing albums, unverified year and positions are cleared to avoid mixing releases. The preview shows exact values. Undo restores tags, not playlist membership. A full scan clears previous history; Retry preserves it.",
+    generic_artist:"Generic or empty artist: text search ({source}) skipped.",
+    help:"Checked sources (“Source order” menu) are queried in order; the search stops at the first result unless “Combine all sources” is ticked. AcoustID and Shazam recognise the audio; MusicBrainz and Discogs search by text. Malformed tags (“Artist - Title” inside the title, “Various Artists”…) are repaired before searching. If nothing is found, open “Manual reference” to paste a link or an ID. No track is checked automatically. Up to three tracks are scanned in parallel.",
+    hide:"Hide",
+    identity_alternative:"No result: trying alternative identity “{label}”.",
+    identity_rejected:"{count} result(s) rejected: incompatible artist, title or version.",
+    identity_required:"A title is required to start the search.",
+    idle:"",
+    invalidResponse:"Invalid server response",
+    invalid_reference:"Unrecognised reference. Use one of the formats listed in the manual search dialog.",
+    itunes_failed:"Apple Music search failed: {detail}",
+    itunes_fetch:"Apple Music (URL): {label}",
+    itunes_results:"Apple Music complete: {count} result(s).",
+    itunes_search:"Apple Music: {label}",
+    job_failed:"Error: {detail}",
+    keepCurrent:"— keep current",
+    language:"Language",
+    manual:"Manual",
+    manualHelp:"Paste a link or an ID. The type is detected automatically. Title matches come first. If the file names the same album, a track may also be suggested by position for review.",
+    manualMatch:"Reference provided manually",
+    manualPlaceholder:"Link or ID…",
+    manualSearch:"Search",
+    manualTip:"Enter a link or ID (Discogs, MusicBrainz, AcoustID, Shazam)",
+    manualTitle:"Manual reference",
+    manual_failed:"Manual reference failed: {detail}",
+    manual_found:"Manual reference: {count} suggestion(s) found.",
+    manual_lookup:"Manual reference: {ref}",
+    manual_no_match:"Manual reference: no matching track in this source.",
+    mb_attempt:"MusicBrainz: attempt {attempt}/{total} — {detail}",
+    mb_wait:"MusicBrainz: waiting {seconds}s",
+    music_read_failed:"Unable to refresh Music tags: {detail}",
+    noCompatible:"Search completed without a compatible candidate. The track remains unchanged.",
+    noFfmpeg:"ffmpeg is missing: Shazam audio recognition may fail on mp3 / m4a files and cannot use several excerpts. Install it with: brew install ffmpeg",
+    noSource:"No source",
+    noSuggestion:"No suggestions available.",
+    no_local_file:"No accessible local file: audio recognition cannot run.",
+    nomatch:"No match",
+    none:"None",
+    playlist:"Playlist",
+    playlist_read_error:"Unable to read Music playlists.",
+    positionOnly:"Track picked by position (disc / no.), title differs",
+    previewApply:"Review changes",
+    previous_preserved:"Previous suggestions preserved for manual review.",
+    previous_unconfirmed:"No new result; previous suggestions preserved for manual review.",
+    priority:"Source order",
+    processing:"Processing…",
+    proposal_changed:"The proposal has changed. Reload the preview.",
+    reading_playlist:"Reading playlist…",
+    ready:"Ready",
+    reload:"Reload playlists",
+    removalFailed:"Playlist removal failed",
+    removeAfter:"Remove from playlist after applying",
+    retry:"Retry",
+    retryAcoustid:"Search via AcoustID",
+    retryAppleMusic:"Search via Apple Music",
+    retryBandcamp:"Search via Bandcamp",
+    retryDiscogs:"Search via Discogs",
+    retryMusicBrainz:"Search via MusicBrainz",
+    retryShazam:"Search via Shazam",
+    retry_complete:"Retry complete.",
+    review:"Review",
+    scan:"Scan",
+    scan_complete:"Scan complete.",
+    searchPlaceholder:"Artist, title, album…",
+    searchedIdentity:"Search identity",
+    selectReady:"Select ready tracks",
+    selectTrack:"Select this track",
+    selectVisibleApplied:"Select all displayed tracks",
+    selectedSuggestion:"Selected suggestion",
+    shazamMismatch:"Shazam: file tags do not match, manual verification required",
+    shazam_details:"Shazam: release details ({label})",
+    shazam_failed:"Shazam failed: {detail}",
+    shazam_listen:"Shazam (audio): {label}",
+    shazam_no_match:"Shazam did not recognise the audio.",
+    shazam_recognized:"Shazam recognised: {label}",
+    shazam_results:"Shazam search complete: {count} suggestion(s).",
+    shazam_search:"Shazam (search): {label}",
+    shazam_segment:"Shazam: excerpt {index}/{total}",
+    shazam_unavailable:"ShazamIO is not installed: source skipped.",
+    song:"Track",
+    sourcesHelp:"Checked sources are queried from top to bottom.",
+    starting:"Starting…",
+    status:"Status",
+    status_applied:"Applied",
+    status_bandcampmatched:"Bandcamp",
+    status_discogsmatched:"Discogs",
+    status_error:"Error",
+    status_itunesmatched:"Apple Music",
+    status_matched:"AcoustID",
+    status_new:"Pending",
+    status_nomatch:"No match",
+    status_processing:"Processing",
+    status_review:"Review",
+    status_shazammatched:"Shazam",
+    status_tagmatched:"Review tags",
+    tag_results:"MusicBrainz search complete: {count} compatible result(s).",
+    tag_search:"MusicBrainz search: {label}",
+    tag_search_failed:"MusicBrainz search did not complete: {detail}",
+    tags:"Tags",
+    tags_changed:"Tags have been refreshed from Music. Reopen the preview to review the current values before confirming.",
+    tags_sanitized:"Malformed tags detected and corrected.",
+    textMatch:"Text search: manual verification required",
+    title:"Title",
+    titleSimilarity:"Title similarity",
+    trackNumber:"No.",
+    tracksCount:"track(s)",
+    unavailable:"unavailable",
+    undo:"Undo",
+    undoAvailable:"Undo remains available.",
+    undo_before_retry:"Undo changes before retrying.",
+    undo_failed:"Undo failed.",
+    undo_latest_first:"Undo the most recent change first.",
+    unverified:"Unverified",
+    verify:"Verify",
+    versionReview:"Check version / mix",
+    via_artist:"Shazam: artist's top tracks",
+    via_audio:"Shazam audio recognition",
+    via_id:"Shazam: ID provided",
+    via_search:"Shazam: text search",
+    wait_processing:"Wait for the current job to finish.",
+    willRemove:"They will be removed from the playlist after applying.",
+    year:"Year",
+  }
+};
+
+function initialLanguage(){
+  try{
+    const saved=localStorage.getItem("tagfixer-language");
+    if(saved==="fr" || saved==="en")return saved;
+  }catch{}
+
+  return (navigator.language || "fr").toLowerCase().startsWith("fr")
+    ? "fr"
+    : "en";
+}
+
+function initialSources(){
+  try{
+    const saved=JSON.parse(
+      localStorage.getItem("tagfixer-sources") || "null"
+    );
+
+    if(Array.isArray(saved)){
+      const ids=saved.map(item=>item.id);
+
+      if(
+        ids.length===SOURCE_IDS.length &&
+        SOURCE_IDS.every(id=>ids.includes(id))
+      ){
+        return saved.map(item=>({id:item.id,on:!!item.on}));
+      }
+    }
+  }catch{}
+
+  return SOURCE_IDS.map(id=>({id,on:true}));
+}
+
+function initialCombine(){
+  try{
+    return localStorage.getItem("tagfixer-combine")==="1";
+  }catch{}
+  return false;
+}
+
+createApp({
+  data:()=>({
+    lang:initialLanguage(),
+    nativeSettings:!!window.webkit?.messageHandlers?.settings,
+    languageListener:null,
+    sources:initialSources(),
+    combine:initialCombine(),
+    caps:{},
+    tracks:[],
+    playlists:[],
+    playlist:"",
+    filter:"all",
+    search:"",
+    updateArtwork:true,
+    removeAfter:false,
+    removalTracks:[],
+    removalPlaylist:"",
+    busy:false,
+    error:null,
+    timer:null,
+    draft:[],
+    draftRemove:false,
+    draftNeedsPlaylist:false,
+    draftPlaylist:"",
+    legacyPlaylist:"",
+    manualTrack:null,
+    manualTargets:[],
+    manualRef:"",
+    st:{
+      running:false,
+      done:0,
+      total:0,
+      message:{code:"idle"},
+      track_id:null
+    },
+
+    filters:[
+      "ready","review","tags","nomatch","error","applied"
+    ],
+
+    fields:[
+      ["name","title"],
+      ["artist","artist"],
+      ["album","album"],
+      ["year","year"],
+      ["disc_number","disc"],
+      ["track_number","trackNumber"]
+    ]
+  }),
+
+  computed:{
+    blocked(){
+      return this.busy || this.st.running;
+    },
+
+    order(){
+      return this.sources
+        .filter(item=>item.on)
+        .map(item=>item.id);
+    },
+
+    orderSummary(){
+      if(!this.order.length)return this.tr("noSource");
+
+      return this.order.map(id=>this.sourceName(id)).join(
+        this.combine ? " + " : " → "
+      );
+    },
+
+    statusText(){
+      return this.eventText(this.st.message);
+    },
+
+    shown(){
+      const query=this.search.trim().toLocaleLowerCase();
+
+      return this.tracks.filter(track=>{
+        const categoryMatches=
+          this.filter==="all" ||
+          this.category(track)===this.filter;
+
+        const text=[
+          track.cur.artist,
+          track.cur.name,
+          track.cur.album,
+          track.identity.artist,
+          track.identity.name,
+          this.chosen(track)?.artist,
+          this.chosen(track)?.name,
+          this.chosen(track)?.album
+        ].join(" ").toLocaleLowerCase();
+
+        return categoryMatches &&
+          (!query || text.includes(query));
+      });
+    },
+
+    removalNeedsPlaylist(){
+      return this.removalTracks.some(track=>!track.playlist);
+    },
+
+    removalSources(){
+      return [...new Set(this.removalTracks.map(track=>track.playlist).filter(Boolean))];
+    },
+
+    visibleApplied(){
+      return this.filter==="applied" ? this.shown : [];
+    },
+
+    removableSelection(){
+      const scope=this.filter==="applied" ? this.visibleApplied : this.tracks;
+      return scope.filter(track=>track.sel && track.status==="applied");
+    },
+
+    checkedTracks(){
+      return this.tracks.filter(track=>track.sel && track.status!=="applied");
+    },
+
+    selected(){
+      return this.checkedTracks.filter(track=>this.chosen(track));
+    }
+  },
+
+  methods:{
+    openSettings(){
+      window.webkit?.messageHandlers?.settings.postMessage("open");
+    },
+
+    toggleTrack(track,event){
+      if(event.target.closest(".track-select,.track-actions"))return;
+      if(window.getSelection()?.type==="Range")return;
+      track.expanded=!track.expanded;
+    },
+
+    trackMetadata(tags){
+      return [
+        tags.year,
+        tags.disc_number && this.tr("disc")+" "+tags.disc_number,
+        tags.track_number && this.tr("trackNumber")+" "+tags.track_number
+      ].filter(Boolean).join(" · ");
+    },
+
+    closeActionMenu(event){
+      if(event.target.closest("button")){
+        event.currentTarget.closest("details").open=false;
+      }
+    },
+
+    openClear(){
+      this.$refs.clearDialog.showModal();
+    },
+
+    async clearResults(){
+      if(this.blocked)return;
+
+      this.$refs.clearDialog.close();
+      this.busy=true;
+      this.error=null;
+
+      try{
+        await this.api("/api/clear",{});
+        this.tracks=[];
+        this.filter="all";
+        this.search="";
+        this.removeAfter=false;
+        this.draft=[];
+        this.draftRemove=false;
+        this.manualTrack=null;
+        this.manualTargets=[];
+        this.manualRef="";
+        await this.poll();
+      }catch(error){
+        this.captureError(error);
+      }finally{
+        this.busy=false;
+      }
+
+      if(!this.tracks.length){
+        await this.$nextTick();
+        this.$refs.scanButton.focus();
+      }
+    },
+
+    tr(key,params={}){
+      let value=I18N[this.lang][key] ?? key;
+
+      for(const [name,replacement] of Object.entries(params)){
+        value=value.replaceAll(
+          "{"+name+"}",
+          String(replacement)
+        );
+      }
+
+      return value;
+    },
+
+    sourceName(id){
+      return {
+        acoustid:"AcoustID",
+        shazam:"Shazam",
+        tags:"MusicBrainz",
+        discogs:"Discogs",
+        bandcamp:"Bandcamp",
+        itunes:"Apple Music"
+      }[id] || id;
+    },
+
+    unavailable(id){
+      if(id==="shazam")return this.caps.shazam===false;
+      if(id==="acoustid")return this.caps.fpcalc===false;
+      if(id==="bandcamp")return this.caps.bandcamp===false;
+      if(id==="itunes")return this.caps.itunes===false;
+      return false;
+    },
+
+    saveSources(){
+      try{
+        localStorage.setItem(
+          "tagfixer-sources",
+          JSON.stringify(this.sources)
+        );
+      }catch{}
+    },
+
+    saveCombine(){
+      try{
+        localStorage.setItem(
+          "tagfixer-combine",
+          this.combine ? "1" : "0"
+        );
+      }catch{}
+    },
+
+    moveSource(index,delta){
+      const target=index+delta;
+
+      if(target<0 || target>=this.sources.length)return;
+
+      const list=[...this.sources];
+      [list[index],list[target]]=[list[target],list[index]];
+
+      this.sources=list;
+      this.saveSources();
+    },
+
+    sourceLabel(source){
+      if(source==="acoustid")return "AcoustID";
+      if(source==="shazam")return "Shazam";
+      if(source==="discogs")return "Discogs";
+      if(source==="bandcamp")return "Bandcamp";
+      if(source==="itunes")return "Apple Music";
+      if(source==="youtube")return "YouTube";
+      if(source==="spotify")return "Spotify";
+      return this.tr("tags");
+    },
+
+        verifyUrl(c){
+      if(c.release_mbid && c.release_mbid.startsWith("discogs_")){
+        return "https://www.discogs.com/release/"
+          + c.release_mbid.replace("discogs_","");
+      }
+      if(c.release_mbid && c.release_mbid.startsWith("bandcamp_")){
+        return c.url || "";
+      }
+      if(c.release_mbid && c.release_mbid.startsWith("itunes_")){
+        return c.url || "";
+      }
+      if(c.url){
+        return c.url;
+      }
+      if(c.release_mbid){
+        return "https://musicbrainz.org/release/" + c.release_mbid;
+      }
+      if(c.mbid && c.mbid.startsWith("dg_")){
+        return "https://www.discogs.com/release/"
+          + c.mbid.replace("dg_","").split("_")[0];
+      }
+      if(c.mbid && c.mbid.startsWith("sz_")){
+        return "https://www.shazam.com/track/" + c.mbid.slice(3);
+      }
+      if(c.mbid && c.mbid.startsWith("bc_")){
+        return c.url || "";
+      }
+      if(c.mbid && c.mbid.startsWith("it_")){
+        return c.url || "";
+      }
+      return "https://musicbrainz.org/recording/" + c.mbid;
+    },
+
+    async retrySource(track, source){
+      this.busy=true;
+      this.error=null;
+      clearTimeout(this.timer);
+
+      try{
+        const data=await this.api(
+          "/api/retry/"+track.id,
+          {source:source}
+        );
+
+        if(!data.started){
+          throw {code:"busy"};
+        }
+
+        track.sel=false;
+        track.expanded=true;
+
+        await this.poll();
+
+      }catch(error){
+        this.captureError(error);
+
+      }finally{
+        this.busy=false;
+      }
+    },
+
+    openManual(track){
+      this.manualTrack=track;
+      this.manualTargets=[track];
+      this.manualRef="";
+      this.$refs.manualDialog.showModal();
+    },
+
+    openManualBatch(){
+      this.manualTrack=null;
+      this.manualTargets=[...this.checkedTracks];
+      this.manualRef="";
+      this.$refs.manualDialog.showModal();
+    },
+
+    async submitManual(){
+      const track=this.manualTrack;
+      const ref=this.manualRef.trim();
+
+      if(this.blocked || !this.manualTargets.length || !ref)return;
+
+      this.$refs.manualDialog.close();
+      this.busy=true;
+      this.error=null;
+      clearTimeout(this.timer);
+
+      try{
+        const data=await this.api(
+          track ? "/api/manual/"+track.id : "/api/manual/batch",
+          track ? {ref} : {ref,track_ids:this.manualTargets.map(item=>item.id)}
+        );
+
+        if(!data.started){
+          throw {code:"busy"};
+        }
+
+        if(track){
+          track.sel=false;
+        }
+
+        for(const target of this.manualTargets){
+          target.expanded=true;
+        }
+
+        await this.poll();
+
+      }catch(error){
+        this.captureError(error);
+
+      }finally{
+        this.busy=false;
+      }
+    },
+
+    saveLanguage(){
+      document.documentElement.lang=this.lang;
+
+      try{
+        localStorage.setItem(
+          "tagfixer-language",
+          this.lang
+        );
+      }catch{}
+    },
+
+    eventText(event){
+      if(!event)return "";
+      if(typeof event==="string")return event;
+
+      return this.tr(
+        event.code || "",
+        event
+      );
+    },
+
+    errorText(error){
+      if(!error)return "";
+      if(typeof error==="string")return error;
+
+      if(error.messages){
+        return error.messages
+          .map(item=>this.errorText(item))
+          .join("\n");
+      }
+
+      let text=error.code
+        ? this.tr(error.code,error.params || {})
+        : "";
+
+      if(error.detail){
+        text+=(text ? " " : "")+error.detail;
+      }
+
+      if(error.undoAvailable){
+        text+=" "+this.tr("undoAvailable");
+      }
+
+      return text;
+    },
+
+    async api(url,body){
+      const options={};
+
+      if(body!==undefined){
+        options.method="POST";
+
+        options.headers={
+          "Content-Type":"application/json",
+          "X-CSRFToken":decodeURIComponent(
+            document.cookie.split("; ")
+              .find(value=>value.startsWith("csrftoken="))
+              ?.split("=").slice(1).join("=") || ""
+          )
+        };
+
+        options.body=JSON.stringify(body);
+      }
+
+      const response=await fetch(url,options);
+      const text=await response.text();
+
+      let data;
+
+      try{
+        data=JSON.parse(text);
+      }catch{
+        throw {
+          code:"invalidResponse",
+          detail:"HTTP "+response.status
+        };
+      }
+
+      if(!response.ok || data.error){
+        throw {
+          code:data.error || "invalidResponse",
+          detail:data.detail || ""
+        };
+      }
+
+      return data;
+    },
+
+    fmt(seconds){
+      const value=Math.round(Number(seconds)||0);
+
+      return value
+        ? Math.floor(value/60)+":"+
+          String(value%60).padStart(2,"0")
+        : "–";
+    },
+
+    chosen(track){
+      return track.candidates.find(
+        candidate=>candidate.id===track.choice
+      );
+    },
+
+    category(track){
+      if(track.status==="applied")return "applied";
+      if(track.status==="error")return "error";
+      if(track.status==="review")return "review";
+      if(!track.candidates.length)return "nomatch";
+      if(track.status==="tagmatched")return "tags";
+
+      return track.ready ? "ready" : "review";
+    },
+
+    statusLabel(track){
+      return this.tr("status_"+track.status);
+    },
+
+    count(category){
+      return this.tracks.filter(
+        track=>this.category(track)===category
+      ).length;
+    },
+
+    candidateReason(candidate){
+      let first;
+
+      if(candidate.manual){
+        first="manualMatch";
+      }else if(candidate.source==="shazam"){
+        first=candidate.identity_mismatch
+          ? "shazamMismatch"
+          : "via_"+(candidate.via || "audio");
+      }else if(candidate.identity_mismatch){
+        first="fingerprintOnly";
+      }else if(candidate.source==="bandcamp"){
+        first="textMatch";
+      }else if(candidate.source==="itunes"){
+        first="textMatch";
+      }else{
+        first=candidate.source==="acoustid"
+          ? "fingerprintMatch"
+          : "textMatch";
+      }
+
+      const parts=[
+        this.tr(first),
+        this.tr("titleSimilarity")+" "+
+          Math.round(
+            (candidate.title_similarity || 0)*100
+          )+"%",
+        this.tr("artistSimilarity")+" "+
+          Math.round(
+            (candidate.artist_similarity || 0)*100
+          )+"%",
+        candidate.diff===null
+          ? this.tr("durationUnknown")
+          : this.tr("difference")+" "+
+            candidate.diff+" s"
+      ];
+
+      if(candidate.position_only){
+        parts.push(this.tr("positionOnly"));
+      }
+
+      if(candidate.version_review){
+        parts.push(this.tr("versionReview"));
+      }
+
+      if(candidate.artist_review){
+        parts.push(this.tr("artistReview"));
+      }
+
+      return parts.join(" · ");
+    },
+
+    captureError(error){
+      this.error=error && (error.code || error.messages)
+        ? error
+        : {detail:error?.message || String(error)};
+    },
+
+    async loadCaps(){
+      try{
+        this.caps=await this.api("/api/capabilities");
+      }catch{}
+    },
+
+    async loadPlaylists(){
+      try{
+        const data=await this.api("/api/playlists");
+        this.playlists=data.playlists;
+
+        if(!this.playlists.includes(this.playlist)){
+          this.playlist=this.playlists[0] || "";
+        }
+      }catch(error){
+        this.captureError(error);
+      }
+    },
+
+    async load(){
+      const previous=new Map(
+        this.tracks.map(track=>[track.id,track])
+      );
+
+      const data=await this.api("/api/tracks");
+
+      this.tracks=data.tracks.map(track=>{
+        const old=previous.get(track.id);
+
+        const exists=track.candidates.some(
+          candidate=>candidate.id===old?.choice
+        );
+
+        return {
+          ...track,
+          choice:exists
+            ? old.choice
+            : track.candidates[0]?.id,
+          sel:!!old?.sel,
+          expanded:!!old?.expanded
+        };
+      });
+    },
+
+    async poll(){
+      clearTimeout(this.timer);
+
+      try{
+        this.st=await this.api("/api/status");
+        await this.load();
+      }catch(error){
+        this.captureError(error);
+      }
+
+      if(this.st.running){
+        this.timer=setTimeout(
+          ()=>this.poll(),
+          2000
+        );
+      }
+    },
+
+    async scan(){
+      if(
+        this.tracks.length &&
+        !confirm(this.tr("confirmScan"))
+      ){
+        return;
+      }
+
+      this.busy=true;
+      this.error=null;
+      clearTimeout(this.timer);
+
+      try{
+        const data=await this.api("/api/scan",{
+          playlist:this.playlist,
+          order:this.order,
+          combine:this.combine
+        });
+
+        if(!data.started){
+          throw {code:"busy"};
+        }
+
+        this.tracks=[];
+        await this.poll();
+
+      }catch(error){
+        this.captureError(error);
+
+      }finally{
+        this.busy=false;
+      }
+    },
+
+    selectReady(){
+      this.tracks.forEach(track=>{
+        if(track.status==="applied")return;
+        track.sel=
+          track.ready &&
+          track.status!=="applied";
+
+        if(track.sel){
+          track.choice=track.candidates[0]?.id;
+        }
+      });
+    },
+
+    previewApply(){
+      this.draft=this.selected.map(track=>({
+        track_id:track.id,
+        candidate_id:this.chosen(track).id,
+        artwork_url:this.chosen(track).artwork_url || "",
+        expected_current:{...track.cur},
+        approved_new:{
+          ...this.chosen(track).preview
+        },
+        title:track.cur.artist+" — "+track.cur.name
+      }));
+
+      this.draftRemove=this.removeAfter;
+      this.draftNeedsPlaylist=this.selected.some(track=>!track.playlist);
+      this.draftPlaylist=this.selected.find(track=>track.playlist)?.playlist || "";
+      this.legacyPlaylist="";
+      this.$refs.preview.showModal();
+    },
+
+    async apply(){
+      this.$refs.preview.close();
+      this.busy=true;
+      this.error=null;
+
+      try{
+        const data=await this.api("/api/apply",{
+          items:this.draft.map(item=>({...item,update_artwork:this.updateArtwork && !!item.artwork_url})),
+          remove_from_playlist:this.draftRemove,
+          legacy_playlist:this.legacyPlaylist
+        });
+
+        const appliedIds=new Set(data.results.filter(result=>result.ok).map(result=>result.id));
+        this.tracks.forEach(track=>{
+          if(appliedIds.has(track.id))track.sel=false;
+        });
+
+        await this.load();
+
+        const messages=data.results.flatMap(result=>{
+          if(!result.ok){
+            return [{
+              code:result.error || "apply_failed",
+              detail:result.detail || "",
+              undoAvailable:!!result.change_id
+            }];
+          }
+
+          return [
+            ...(result.artwork_unavailable ? [{code:"artworkUnavailable"}] : []),
+            ...(result.artwork_error ? [{
+              code:"artworkFailed",
+              detail:result.artwork_error
+            }] : []),
+            ...(result.remove_error ? [{
+              code:"removalFailed",
+              detail:result.remove_error
+            }] : [])
+          ];
+        });
+
+        if(messages.length){
+          this.error={messages};
+        }
+
+      }catch(error){
+        this.captureError(error);
+
+      }finally{
+        this.busy=false;
+        this.draft=[];
+      }
+    },
+
+    selectVisibleApplied(checked){
+      this.visibleApplied.forEach(track=>{
+        track.sel=checked;
+      });
+    },
+
+    openRemoval(tracks){
+      this.removalTracks=[...tracks];
+      this.removalPlaylist="";
+      this.$refs.removeDialog.showModal();
+    },
+
+    async removeApplied(){
+      if(this.blocked || !this.removalTracks.length ||
+        (this.removalNeedsPlaylist && !this.removalPlaylist))return;
+
+      this.$refs.removeDialog.close();
+      this.busy=true;
+      this.error=null;
+
+      try{
+        const data=await this.api("/api/remove/batch",{
+          track_ids:this.removalTracks.map(track=>track.id),
+          legacy_playlist:this.removalPlaylist
+        });
+        await this.load();
+
+        const messages=data.results.filter(result=>result.error).map(result=>{
+          const track=this.removalTracks.find(track=>track.id===result.id);
+          return {
+            code:result.error,
+            detail:[track?.cur.name,result.detail].filter(Boolean).join(" — ")
+          };
+        });
+        if(messages.length)this.error={messages};
+      }catch(error){
+        this.captureError(error);
+      }finally{
+        this.busy=false;
+      }
+    },
+
+    async undo(track){
+      if(!confirm(this.tr("confirmUndo"))){
+        return;
+      }
+
+      this.busy=true;
+      this.error=null;
+
+      try{
+        await this.api(
+          "/api/undo/"+track.change_id,
+          {}
+        );
+
+        await this.load();
+
+      }catch(error){
+        this.captureError(error);
+
+      }finally{
+        this.busy=false;
+      }
+    }
+  },
+
+  async mounted(){
+    this.languageListener=event=>{
+      if(["fr","en"].includes(event.detail)){
+        this.lang=event.detail;
+        this.saveLanguage();
+      }
+    };
+    window.addEventListener("tagfixer-language",this.languageListener);
+    document.documentElement.lang=this.lang;
+    await this.loadCaps();
+    await this.loadPlaylists();
+    await this.poll();
+  },
+
+  beforeUnmount(){
+    window.removeEventListener("tagfixer-language",this.languageListener);
+    clearTimeout(this.timer);
+  }
+}).mount("#app");
+</script>
+
+</body>
+</html>
+{% endverbatim %}

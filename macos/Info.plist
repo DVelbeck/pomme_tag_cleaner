@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>TagFixer</string>
+<key>CFBundleIdentifier</key><string>local.tagfixer.desktop</string>
+<key>CFBundleIconFile</key><string>TagFixer</string>
+<key>CFBundleName</key><string>Tag Fixer</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
+<key>NSAppleEventsUsageDescription</key><string>Tag Fixer utilise Musique pour lire et corriger les tags de vos morceaux.</string>
+</dict></plist>
