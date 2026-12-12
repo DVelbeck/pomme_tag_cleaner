@@ -2,6 +2,8 @@
 
 Tag Fixer is a macOS app for reviewing and correcting track metadata in Apple Music, comparing matches across music catalogs, and updating album artwork.
 
+Development is done with OpenAI Codex.
+
 ## Run from source
 
 You need macOS, Python 3.12, and the Apple developer tools. For audio recognition, also install FFmpeg and Chromaprint (`fpcalc`).
